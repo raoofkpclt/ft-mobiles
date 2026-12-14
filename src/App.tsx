@@ -15,8 +15,9 @@ import Purchases from "./page/common/Purchases";
 import Sales from "./page/common/Sales";
 import Stock from "./page/common/Stock";
 import Dashboard from "./page/common/Dashboard";
-import  Profile from "./page/common/Profile";
-import  SalesReport from "./page/admin/SalesReport";
+import Profile from "./page/common/Profile";
+import SalesReport from "./page/admin/SalesReport";
+import Recharge from "./page/common/Reacharge";
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -37,13 +38,17 @@ const PAGES: Record<string, ReactNode> = {
   staff: <StaffManagement />,
   services: <ServiceManagement />,
   transactions: <Transactions />,
-  attendance: <ComingSoon title="Attendance" />, // <-- new
+  recharge: <Recharge />,
+  attendance: <ComingSoon title="Attendance" />,
   sales: <Sales />,
   purchases: <Purchases />,
-  "sales-report": <SalesReport/>,
+  "sales-report": <SalesReport />,
   stock: <Stock />,
-  profile: <Profile/>,
+  profile: <Profile />,
 };
+
+/* pages every role gets, even when its navigation list doesn't include them */
+const COMMON = ["home", "transactions", "recharge"];
 
 const ROLES: Role[] = ["admin", "sales", "service", "sales_service"];
 
@@ -62,29 +67,27 @@ function App() {
             }
           />
 
-          {ROLES.map((role) => (
-            <Route
-              key={role}
-              path={PREFIX[role]}
-              element={
-                <ProtectedRoute roles={[role]}>
-                  <AppLayout />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<Navigate to="home" replace />} />
-              {NAV_BY_ROLE[role].map((item) => {
-                const key = item.to.split("/").pop()!;
-                return (
-                  <Route
-                    key={key}
-                    path={key}
-                    element={PAGES[key] ?? <NotFound />}
-                  />
-                );
-              })}
-            </Route>
-          ))}
+          {ROLES.map((role) => {
+            const keys = [
+              ...new Set([...COMMON, ...NAV_BY_ROLE[role].map((item) => item.to.split("/").pop()!)]),
+            ];
+            return (
+              <Route
+                key={role}
+                path={PREFIX[role]}
+                element={
+                  <ProtectedRoute roles={[role]}>
+                    <AppLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<Navigate to="home" replace />} />
+                {keys.map((key) => (
+                  <Route key={key} path={key} element={PAGES[key] ?? <NotFound />} />
+                ))}
+              </Route>
+            );
+          })}
 
           <Route path="*" element={<NotFound />} />
         </Routes>
