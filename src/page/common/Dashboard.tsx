@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
-// import { collection, doc, getDoc, getDocs, limit, query, where } from "firebase/firestore";
 import { collection, doc, getDoc, getDocs, limit, query, where, type DocumentData } from "firebase/firestore";
 import { auth, db } from "../../config/firebase.ts";
 import { SalesService, buildCatalog, saleDue, saleTotal, type Sale } from "../../service/salesService.ts";
@@ -29,7 +28,6 @@ const ROUTES = {
   purchases: "/admin/purchases",
   staff: "/admin/staff",
 };
-const ADMIN_ROLE = "admin"; // compared in lowercase against the profile's role
 const LOW_STOCK = 3;
 
 /* ---------- helpers ---------- */
@@ -76,14 +74,6 @@ function useProfile() {
         }
         try {
           // profiles have auto IDs, with the auth uid stored in the `uid` field
-          // const byField = await getDocs(query(collection(db, "users"), where("uid", "==", u.uid), limit(1)));
-          // let data = byField.docs[0]?.data();
-
-          // // fallback: profile whose document ID is the uid
-          // if (!data) {
-          //   const byId = await getDoc(doc(db, "users", u.uid));
-          //   data = byId.data();
-          // }
           const byField = await getDocs(query(collection(db, "users"), where("uid", "==", u.uid), limit(1)));
           let data: DocumentData | undefined = byField.docs[0]?.data();
 
@@ -92,8 +82,7 @@ function useProfile() {
             const byId = await getDoc(doc(db, "users", u.uid));
             data = byId.data();
           }
-          console.log("DASHBOARD PROFILE:", u.uid, !!data, JSON.stringify(data));
-          if (!data) setError(`No profile found for ${u.email}. Add a users document with uid "${u.uid}" and a role.`);
+          if (!data) setError(`No profile found for ${u.email}. Add a users document with uid "${u.uid}".`);
 
           const raw = data?.role ?? data?.userRole ?? data?.type ?? "";
           setProfile({
@@ -156,7 +145,7 @@ function List({ title, empty, isEmpty, children }: { title: string; empty: strin
   );
 }
 
-/* ---------- sales (admin, sales, sales_service) ---------- */
+/* ---------- sales ---------- */
 function SalesPanel() {
   const { data: sales, loading, error } = useFeed<Sale>((ok, err) => SalesService.subscribe(ok, err));
   const todays = sales.filter((s) => sameDay(s.createdAt));
@@ -191,7 +180,7 @@ function SalesPanel() {
   );
 }
 
-/* ---------- service (admin, service, sales_service) ---------- */
+/* ---------- service ---------- */
 function ServicePanel() {
   const { data: jobs, loading, error } = useFeed<ServiceJob>((ok, err) => ServiceJobService.subscribe(ok, err));
   const open = jobs.filter((j) => !CLOSED.includes(j.status));
@@ -220,7 +209,7 @@ function ServicePanel() {
   );
 }
 
-/* ---------- low stock (admin, sales, sales_service) ---------- */
+/* ---------- low stock ---------- */
 function StockPanel() {
   const bills = useFeed<Bill>((ok, err) => BillService.subscribe(ok, err));
   const returns = useFeed<PurchaseReturn>((ok, err) => ReturnService.subscribe(ok, err));
@@ -255,7 +244,7 @@ function StockPanel() {
   );
 }
 
-/* ---------- admin only: money ---------- */
+/* ---------- money ---------- */
 function MoneyPanel() {
   const { data: all, loading, error } = useFeed<Transaction>((ok, err) => TransactionService.subscribe(ok, err));
   const today = toDay(new Date());
@@ -279,7 +268,7 @@ function MoneyPanel() {
   );
 }
 
-/* ---------- admin only: what you owe vendors ---------- */
+/* ---------- what you owe vendors ---------- */
 function PayablePanel() {
   const vendors = useFeed<Vendor>((ok, err) => VendorService.subscribe(ok, err));
   const bills = useFeed<Bill>((ok, err) => BillService.subscribe(ok, err));
@@ -322,7 +311,7 @@ function PayablePanel() {
   );
 }
 
-/* ---------- admin only: staff ---------- */
+/* ---------- staff ---------- */
 function StaffPanel() {
   const { data: staff, loading, error } = useFeed<Staff>((ok, err) => StaffService.subscribe(ok, err));
   const active = staff.filter((s) => s.active).length;
@@ -339,7 +328,7 @@ function StaffPanel() {
   );
 }
 
-/* ---------- page ---------- */
+/* ---------- page: every signed-in user sees the full dashboard ---------- */
 const Dashboard = () => {
   const { profile, error, loading } = useProfile();
 
@@ -351,11 +340,7 @@ const Dashboard = () => {
     );
   }
 
-  const role = profile?.role ?? "";
-  const isAdmin = role === ADMIN_ROLE;
-  const canSales = isAdmin || role === "sales" || role === "sales_service";
-  const canService = isAdmin || role === "service" || role === "sales_service";
-  const hasRole = canSales || canService;
+  const hasProfile = !!profile && !error;
 
   const hour = new Date().getHours();
   const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -374,17 +359,15 @@ const Dashboard = () => {
         </p>
       )}
 
-      {isAdmin && <MoneyPanel />}
-      {canSales && <SalesPanel />}
-      {canService && <ServicePanel />}
-      {canSales && <StockPanel />}
-      {isAdmin && <PayablePanel />}
-      {isAdmin && <StaffPanel />}
-
-      {!hasRole && !error && (
-        <p className="mt-8 rounded-xl border border-white/10 bg-[#0a0d11] p-6 text-center text-sm text-neutral-500">
-          Your account has no role yet. Ask the admin to assign one.
-        </p>
+      {hasProfile && (
+        <>
+          <MoneyPanel />
+          <SalesPanel />
+          <ServicePanel />
+          <StockPanel />
+          <PayablePanel />
+          <StaffPanel />
+        </>
       )}
     </div>
   );
