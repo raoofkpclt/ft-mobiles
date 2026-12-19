@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthService, AuthServiceError, HOME_BY_ROLE } from "../../service/authService";
 import { useAuth } from "../../context/AuthContext";
+import Logo from "../../components/Logo";
 
 const messageOf = (err: unknown) =>
   err instanceof AuthServiceError ? err.message : "Something went wrong. Try again.";
@@ -82,10 +83,11 @@ export default function Login() {
           aria-hidden="true"
           className="relative hidden overflow-hidden bg-[radial-gradient(120%_90%_at_30%_20%,#12233a_0%,#080b10_70%)] md:block"
         >
-          <div className="absolute left-9 top-9 z-10 flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 bg-white/10 text-[13px] font-semibold tracking-tight">R2</span>
-            <span className="text-[15px] font-medium tracking-tight">R2 Digital</span>
+          {/* Brand logo */}
+          <div className="absolute left-9 top-9 z-10">
+            <Logo variant="horizontal" height={56} color="#fff" />
           </div>
+
           <div className="absolute left-1/2 top-[44%] h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff_0%,#9fd0ff_18%,#3f78b8_42%,#10233a_72%,transparent_74%)] shadow-[0_0_80px_12px_rgba(80,150,255,0.35),34px_22px_100px_0_rgba(255,110,40,0.45)] motion-safe:animate-[pulse_7s_ease-in-out_infinite]" />
           <div className="absolute -left-[10%] top-[52%] h-12 w-[120%] -rotate-[24deg] bg-gradient-to-r from-transparent via-blue-400/30 to-transparent blur-xl" />
           <div className="absolute -left-[10%] top-[57%] h-8 w-[120%] -rotate-[24deg] bg-gradient-to-r from-transparent via-orange-400/25 to-transparent blur-xl" />
@@ -96,6 +98,9 @@ export default function Login() {
 
         {/* Form side */}
         <form onSubmit={handleSubmit} noValidate className="flex flex-col justify-center gap-4 px-7 py-12 sm:px-14">
+          {/* Logo on small screens (the visual side is hidden below md) */}
+          <Logo variant="horizontal" height={44} color="#fff" className="mb-2 md:hidden" />
+
           <div className="mb-3">
             <h1 className="text-[30px] font-medium leading-tight tracking-tight">Welcome back</h1>
             <p className="mt-2 text-sm text-neutral-400">Sign in with your work email.</p>

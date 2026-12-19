@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { NAV_BY_ROLE, ROLE_LABEL, type IconName } from "../config/navigation";
+import Logo from "./Logo";
 
 // Dashboard, Transactions and Recharge are shown first for every role.
 // Their paths sit in the same folder as the role's dashboard (for example /admin/home -> /admin/recharge),
@@ -54,13 +55,18 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-[#0a0d11] text-neutral-200">
       {/* Brand */}
-      <div className="flex items-center gap-3 px-6 pb-6 pt-7">
-        <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-[13px] font-semibold text-white">R2</span>
-        <div className="leading-tight">
-          <p className="text-[15px] font-medium text-white">R2 Digital</p>
-          <p className="text-xs text-neutral-500">{ROLE_LABEL[profile.role]} panel</p>
+      <NavLink
+        to={base}
+        onClick={onNavigate}
+        aria-label={`FT Mobiles ${ROLE_LABEL[profile.role]} panel`}
+        className="flex items-center gap-3 px-6 pb-6 pt-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
+      >
+        <Logo variant="icon" height={40} color="#fff" className="shrink-0" aria-hidden="true" />
+        <div className="min-w-0 leading-tight">
+          <Logo variant="wordmark" height={14} color="#fff" aria-hidden="true" />
+          <p className="mt-1.5 text-xs text-neutral-500">{ROLE_LABEL[profile.role]} panel</p>
         </div>
-      </div>
+      </NavLink>
 
       {/* Menu */}
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">

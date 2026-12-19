@@ -28,7 +28,7 @@ export default function AppLayout() {
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
-        <span className="font-medium">R2 Digital</span>
+        <span className="font-medium">FT MOBILES</span>
       </header>
 
       {/* desktop sidebar */}

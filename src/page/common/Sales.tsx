@@ -15,12 +15,14 @@ import {
   type Sale,
   type SaleKind,
 } from "../../service/salesService";
+import Logo from "../../components/Logo";
+import { LOGO_HORIZONTAL_SVG, LOGO_ICON_SVG } from "../../assets/logoSvg";
 
 /* ---------- shop details shown on the printed bill: edit these ---------- */
 const SHOP = {
-  name: "Your Shop Name",
+  name: "FT MOBILES",
   address: "Shop address, Kozhikode",
-  phone: "+91 00000 00000",
+  phone: "+91 9143135161",
   note: "Thank you. Please keep this bill for warranty and service.",
 };
 
@@ -172,11 +174,14 @@ function printBill(s: Sale) {
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Bill #${s.billNo}</title>
 <style>
   @page { size: A5; margin: 10mm; }
-  * { box-sizing: border-box; }
-  body { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #111; margin: 0; }
-  .head { text-align: center; border-bottom: 2px solid #111; padding-bottom: 8px; }
-  .head h1 { margin: 0; font-size: 20px; }
-  .head p { margin: 2px 0 0; color: #444; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #111; margin: 0; position: relative; }
+  .wm { position: fixed; left: 50%; top: 50%; width: 62%; transform: translate(-50%, -50%); opacity: 0.05; z-index: -1; }
+  .wm svg { width: 100%; height: auto; display: block; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 8px; }
+  .brand svg { height: 46px; width: auto; display: block; }
+  .shop { text-align: right; color: #444; font-size: 12px; }
+  .shop p { margin: 1px 0; }
   .meta { display: flex; justify-content: space-between; margin: 10px 0; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-size: 11px; color: #555; border-bottom: 1px solid #111; padding: 4px 0; }
@@ -186,7 +191,11 @@ function printBill(s: Sale) {
   .sum tr:last-child td { font-weight: 700; border-bottom: 2px solid #111; }
   .foot { margin-top: 16px; font-size: 11px; color: #444; text-align: center; }
 </style></head><body>
-  <div class="head"><h1>${esc(SHOP.name)}</h1><p>${esc(SHOP.address)} &middot; ${esc(SHOP.phone)}</p></div>
+  <div class="wm" aria-hidden="true">${LOGO_ICON_SVG}</div>
+  <div class="head">
+    <div class="brand" role="img" aria-label="${esc(SHOP.name)}">${LOGO_HORIZONTAL_SVG}</div>
+    <div class="shop"><p>${esc(SHOP.address)}</p><p>${esc(SHOP.phone)}</p></div>
+  </div>
   <div class="meta"><span>${s.kind === "product" ? "Sale" : "Service"} bill #${s.billNo}</span><span>${dateOf(s.createdAt)}</span></div>
   <p style="margin:0 0 8px">${esc(s.customerName || "Walk-in customer")}${s.phone ? ` &middot; ${esc(s.phone)}` : ""}${s.jobNo ? ` &middot; Service entry #${esc(s.jobNo)}` : ""}</p>
   <table><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr>${rows}</table>
@@ -224,9 +233,22 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div role="dialog" aria-modal="true" aria-label={title} className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/10 bg-[#0a0d11] p-6 shadow-[0_30px_100px_-20px_rgba(0,0,0,0.9)]">
-        <h2 className="mb-5 text-lg font-medium text-white">{title}</h2>
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <h2 className="text-lg font-medium text-white">{title}</h2>
+          <Logo variant="horizontal" height={30} color="#fff" className="shrink-0 opacity-80" aria-hidden="true" />
+        </div>
         {children}
       </div>
+    </div>
+  );
+}
+
+/* ---------- empty state with a faint logo ---------- */
+function Empty({ children }: { children: ReactNode }) {
+  return (
+    <div className="p-10 text-center">
+      <Logo variant="icon" height={44} color="#fff" className="mx-auto mb-3 opacity-10" aria-hidden="true" />
+      <p className="text-sm text-neutral-500">{children}</p>
     </div>
   );
 }
@@ -749,9 +771,7 @@ export default function Sales() {
               {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse bg-white/[0.03]" />)}
             </div>
           ) : visible.length === 0 ? (
-            <p className="p-10 text-center text-sm text-neutral-500">
-              {sales.length === 0 ? "No sales yet. Add the first one with the Sale button." : "No bills match your search or filter."}
-            </p>
+            <Empty>{sales.length === 0 ? "No sales yet. Add the first one with the Sale button." : "No bills match your search or filter."}</Empty>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-sm">
@@ -802,9 +822,7 @@ export default function Sales() {
         ) : productError ? (
           <p role="alert" className="p-8 text-center text-sm text-red-300">{productError}</p>
         ) : productRows.length === 0 ? (
-          <p className="p-10 text-center text-sm text-neutral-500">
-            {catalog.length === 0 ? "No products yet. Add a purchase on the Purchases page and its products show up here for sale." : "No products match your search."}
-          </p>
+          <Empty>{catalog.length === 0 ? "No products yet. Add a purchase on the Purchases page and its products show up here for sale." : "No products match your search."}</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
